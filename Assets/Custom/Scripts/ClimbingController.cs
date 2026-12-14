@@ -49,9 +49,13 @@ public class ClimbingController : MonoBehaviour
         Transform obj = args.interactableObject.transform;
 
         grabbingHands.Add(hand);
-        grabbedObjects.Add(obj.GetComponent<Rigidbody>());
 
-        lastKnownPos[hand] = hand.position;
+        if(obj.GetComponent<Rigidbody>() != null)
+        { 
+            grabbedObjects.Add(obj.GetComponent<Rigidbody>());
+        }
+
+        lastKnownPos[hand] = hand.localPosition;
         gravityProvider.gameObject.SetActive(false);
     }
 
@@ -71,21 +75,21 @@ public class ClimbingController : MonoBehaviour
 
     void GrabbingMotion()
     {
-        if (grabbingHands.Count >= 0)
+        if (grabbingHands.Count >= 1)
         {
             // Climbing with both hands now
             Vector3 playerVelocity = new Vector3(0, 0, 0);
 
             foreach (Transform hand in grabbingHands)
             {
-                Vector3 diff = hand.transform.position - lastKnownPos[hand];
+                Vector3 diff = lastKnownPos[hand] - hand.transform.localPosition;
                 diff /= grabbingHands.Count; // If grabbing with both hands, make sure each contributes 50%
-                lastKnownPos[hand] = hand.transform.position;
                 playerVelocity += -2 * diff;
+                lastKnownPos[hand] = hand.transform.localPosition;
             }
 
             // Apply grabbed object motion, like moving ropes to player
-            foreach(Rigidbody rb in grabbedObjects)
+            foreach (Rigidbody rb in grabbedObjects)
             {
                 playerVelocity += rb.linearVelocity;
                 playerVelocity /= grabbedObjects.Count;

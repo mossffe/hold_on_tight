@@ -39,7 +39,7 @@ class WindController : MonoBehaviour
         particlesForce.z = worldForce.z * 4;
     }
 
-    void SetWindEnabled(bool value)
+    public void SetWindEnabled(bool value)
     {
         particles.gameObject.SetActive(value);
         windEnabled = value;
