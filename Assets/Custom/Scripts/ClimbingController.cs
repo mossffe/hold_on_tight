@@ -23,33 +23,28 @@ public class ClimbingController : MonoBehaviour
     [SerializeField] CharacterController playerController;
     [SerializeField] GravityProvider gravityProvider;
 
-    HashSet<Transform> activeInteractors;
+    HashSet<Transform> grabbingHands;
     Dictionary<Transform, Vector3> lastKnownPos;
 
     void Start()
     {
-        activeInteractors = new HashSet<Transform>();
+        grabbingHands = new HashSet<Transform>();
         lastKnownPos = new Dictionary<Transform, Vector3>();
 
         terrainLayer = LayerMask.GetMask("Terrain");
     }
 
-    void Update()
+    void FixedUpdate()
     {
-        if(activeInteractors.Count == 1)
-        {
-            Transform hand = activeInteractors.First();
-
-            Vector3 diff = hand.transform.position - lastKnownPos[hand];
-            playerController.Move(-2 * diff);
-            lastKnownPos[hand] = hand.transform.position;
-        }
+        GrabbingMotion();
+        StopClimbingMotion();
     }
 
+    // Keep track of hands that are grabbed on
     public void SelectEntered(SelectEnterEventArgs args)
     {
         Transform hand = args.interactorObject.transform;
-        activeInteractors.Add(hand);
+        grabbingHands.Add(hand);
         lastKnownPos[hand] = hand.position;
         
         gravityProvider.gameObject.SetActive(false);
@@ -58,15 +53,35 @@ public class ClimbingController : MonoBehaviour
     public void SelectExit(SelectExitEventArgs args)
     {
         Transform hand = args.interactorObject.transform;
-        activeInteractors.Remove(hand);
+        grabbingHands.Remove(hand);
 
-        if (activeInteractors.Count == 0)
+        if (grabbingHands.Count == 0)
         {
             gravityProvider.gameObject.SetActive(true);
         }
     }
 
-    private void FixedUpdate()
+    void GrabbingMotion()
+    {
+        if (grabbingHands.Count >= 0)
+        {
+            // Climbing with both hands now
+            Vector3 playerVelocity = new Vector3(0, 0, 0);
+
+            foreach (Transform hand in grabbingHands)
+            {
+                Vector3 diff = hand.transform.position - lastKnownPos[hand];
+                diff /= grabbingHands.Count; // If grabbing with both hands, make sure each contributes 50%
+                lastKnownPos[hand] = hand.transform.position;
+                playerVelocity += -2 * diff;
+            }
+
+            // Apply grabbed object motion, like moving ropes to player
+            playerController.Move(playerVelocity);
+        }
+    }
+
+    void StopClimbingMotion()
     {
         timerSnapping -= Time.deltaTime;
         if (timerSnapping > 0)
@@ -77,7 +92,7 @@ public class ClimbingController : MonoBehaviour
         Vector3 downDir = new Vector3(0, -1, 0);
 
         debugLabel.text = "";
-        foreach(Transform hand in hands)
+        foreach (Transform hand in hands)
         {
             RaycastHit hit;
             bool found = Physics.Raycast(hand.position, downDir, out hit, 0.4f, terrainLayer);
