@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 8482456068397110053}
   - component: {fileID: 2107617426428933842}
   - component: {fileID: 3468075673538370281}
+  - component: {fileID: 1161856902676826862}
   m_Layer: 0
   m_Name: glass
   m_TagString: Untagged
@@ -180,6 +181,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1161856902676826862
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6637540341837630865}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.022571076, y: 0.022661634, z: 0.02689536}
+  m_Center: {x: -0.00004701233, y: -0.00010856533, z: -0.0034476786}
 --- !u!1 &7574843910726371275
 GameObject:
   m_ObjectHideFlags: 0
