@@ -56,8 +56,16 @@ public class ClimbingController : MonoBehaviour
         grabbingHands.Add(hand);
 
         if(obj.GetComponent<Rigidbody>() != null)
-        { 
+        {
             grabbedObjects.Add(obj.GetComponent<Rigidbody>());
+        }
+        else
+        {
+            var parentRb = obj.transform.parent.GetComponent<Rigidbody>();
+            if(parentRb != null)
+            {
+                grabbedObjects.Add(parentRb);
+            }
         }
 
         lastKnownPos[hand] = hand.position;
@@ -70,7 +78,18 @@ public class ClimbingController : MonoBehaviour
         Transform obj = args.interactableObject.transform;
 
         grabbingHands.Remove(hand);
-        grabbedObjects.Remove(obj.GetComponent<Rigidbody>());
+        if (obj.GetComponent<Rigidbody>() != null)
+        {
+            grabbedObjects.Remove(obj.GetComponent<Rigidbody>());
+        }
+        else
+        {
+            var parentRb = obj.transform.parent.GetComponent<Rigidbody>();
+            if (parentRb != null)
+            {
+                grabbedObjects.Remove(parentRb);
+            }
+        }
 
         if (grabbingHands.Count == 0)
         {
@@ -88,7 +107,7 @@ public class ClimbingController : MonoBehaviour
             foreach (Transform hand in grabbingHands)
             {
                 Vector3 diff = hand.transform.position - lastKnownPos[hand];
-                Debug.Log(diff);
+                //Debug.Log(diff);
                 diff /= grabbingHands.Count; // If grabbing with both hands, make sure each contributes 50%
                 playerVelocity += -2 * diff;
             }
@@ -96,7 +115,8 @@ public class ClimbingController : MonoBehaviour
             // Apply grabbed object motion, like moving ropes to player
             foreach (Rigidbody rb in grabbedObjects)
             {
-                playerVelocity += rb.linearVelocity;
+                playerVelocity += rb.linearVelocity * Time.deltaTime;
+                Debug.Log($"velocity: {rb.linearVelocity}");
                 playerVelocity /= grabbedObjects.Count;
             }
 
