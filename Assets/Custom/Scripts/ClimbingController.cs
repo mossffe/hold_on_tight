@@ -42,6 +42,11 @@ public class ClimbingController : MonoBehaviour
         StopClimbingMotion();
     }
 
+    private void LateUpdate()
+    {
+        UpdateHandPos();
+    }
+
     // Keep track of hands and objects that are grabbing/grabbed
     public void SelectEntered(SelectEnterEventArgs args)
     {
@@ -55,7 +60,7 @@ public class ClimbingController : MonoBehaviour
             grabbedObjects.Add(obj.GetComponent<Rigidbody>());
         }
 
-        lastKnownPos[hand] = hand.localPosition;
+        lastKnownPos[hand] = hand.position;
         gravityProvider.gameObject.SetActive(false);
     }
 
@@ -82,10 +87,10 @@ public class ClimbingController : MonoBehaviour
 
             foreach (Transform hand in grabbingHands)
             {
-                Vector3 diff = lastKnownPos[hand] - hand.transform.localPosition;
+                Vector3 diff = hand.transform.position - lastKnownPos[hand];
+                Debug.Log(diff);
                 diff /= grabbingHands.Count; // If grabbing with both hands, make sure each contributes 50%
                 playerVelocity += -2 * diff;
-                lastKnownPos[hand] = hand.transform.localPosition;
             }
 
             // Apply grabbed object motion, like moving ropes to player
@@ -123,6 +128,14 @@ public class ClimbingController : MonoBehaviour
                 debugLabel.text += "hit!\n";
                 xrOrigin.MoveCameraToWorldLocation(hit.point + new Vector3(0, 1.7f, 0) + mainCamera.forward * 0.5f);
             }
+        }
+    }
+
+    void UpdateHandPos()
+    {
+        foreach(Transform hand in grabbingHands)
+        {
+            lastKnownPos[hand] = hand.transform.position;
         }
     }
 }
