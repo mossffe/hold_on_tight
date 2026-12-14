@@ -24,11 +24,13 @@ public class ClimbingController : MonoBehaviour
     [SerializeField] GravityProvider gravityProvider;
 
     HashSet<Transform> grabbingHands;
+    HashSet<Rigidbody> grabbedObjects;
     Dictionary<Transform, Vector3> lastKnownPos;
 
     void Start()
     {
         grabbingHands = new HashSet<Transform>();
+        grabbedObjects = new HashSet<Rigidbody>();
         lastKnownPos = new Dictionary<Transform, Vector3>();
 
         terrainLayer = LayerMask.GetMask("Terrain");
@@ -40,20 +42,26 @@ public class ClimbingController : MonoBehaviour
         StopClimbingMotion();
     }
 
-    // Keep track of hands that are grabbed on
+    // Keep track of hands and objects that are grabbing/grabbed
     public void SelectEntered(SelectEnterEventArgs args)
     {
         Transform hand = args.interactorObject.transform;
+        Transform obj = args.interactableObject.transform;
+
         grabbingHands.Add(hand);
+        grabbedObjects.Add(obj.GetComponent<Rigidbody>());
+
         lastKnownPos[hand] = hand.position;
-        
         gravityProvider.gameObject.SetActive(false);
     }
 
     public void SelectExit(SelectExitEventArgs args)
     {
         Transform hand = args.interactorObject.transform;
+        Transform obj = args.interactableObject.transform;
+
         grabbingHands.Remove(hand);
+        grabbedObjects.Remove(obj.GetComponent<Rigidbody>());
 
         if (grabbingHands.Count == 0)
         {
@@ -77,6 +85,12 @@ public class ClimbingController : MonoBehaviour
             }
 
             // Apply grabbed object motion, like moving ropes to player
+            foreach(Rigidbody rb in grabbedObjects)
+            {
+                playerVelocity += rb.linearVelocity;
+                playerVelocity /= grabbedObjects.Count;
+            }
+
             playerController.Move(playerVelocity);
         }
     }
